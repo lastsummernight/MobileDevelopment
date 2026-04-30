@@ -8,33 +8,41 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 public class GameActivity extends AppCompatActivity implements View.OnClickListener {
 
-    GameField gameField;
+    private GameSurfaceView gameSurfaceView;
+    private TextView tvScore;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_game);
-        gameField = findViewById(R.id.gameField);
-        TextView tvScore = findViewById(R.id.tvScore);
-        new CountDownTimer(Integer.MAX_VALUE, 200) {
+
+        gameSurfaceView = findViewById(R.id.gameField);
+        tvScore = findViewById(R.id.tvScore);
+
+        findViewById(R.id.btnBack).setOnClickListener(this);
+
+        new CountDownTimer(Integer.MAX_VALUE, 100) {
             @Override
             public void onFinish() {}
+
             @Override
             public void onTick(long millisUntilFinished) {
-                tvScore.setText(gameField.getScore() + "");
+                if (gameSurfaceView != null) {
+                    tvScore.setText("Score: " + gameSurfaceView.getScore());
+                }
             }
         }.start();
     }
 
     @Override
     public void onClick(View v) {
-        if (v.getId() == R.id.btnBack){
+        if (v.getId() == R.id.btnBack) {
+            if (gameSurfaceView != null) {
+                gameSurfaceView.stopGame();
+            }
             finish();
         }
     }
@@ -42,12 +50,24 @@ public class GameActivity extends AppCompatActivity implements View.OnClickListe
     @Override
     protected void onPause() {
         super.onPause();
-        gameField.pause();
+        if (gameSurfaceView != null) {
+            gameSurfaceView.pause();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        gameField.resume();
+        if (gameSurfaceView != null) {
+            gameSurfaceView.resume();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (gameSurfaceView != null) {
+            gameSurfaceView.stopGame();
+        }
     }
 }
