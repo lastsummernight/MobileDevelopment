@@ -1,41 +1,63 @@
 package com.example.mobiledevelopment_front;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.RecyclerView;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.ListView;
 import android.widget.Toast;
+
 import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    ArrayList<State> states = new ArrayList<State>();
+    private ArrayAdapter<User> adapter;
+    private EditText nameText, ageText;
+    private List<User> users;
+    ListView listView;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        // начальная инициализация списка
-        setInitialData();
-        RecyclerView recyclerView = findViewById(R.id.list);
-        // определяем слушателя нажатия элемента в списке
-        StateAdapter.OnStateClickListener stateClickListener = new StateAdapter.OnStateClickListener() {
-            @Override
-            public void onStateClick(State state, int position) {
 
-                Toast.makeText(getApplicationContext(), "Был выбран пункт " + state.getName(),
-                        Toast.LENGTH_SHORT).show();
-            }
-        };
-        // создаем адаптер
-        StateAdapter adapter = new StateAdapter(this, states, stateClickListener);
-        // устанавливаем для списка адаптер
-        recyclerView.setAdapter(adapter);
+        nameText = findViewById(R.id.nameText);
+        ageText = findViewById(R.id.ageText);
+        listView = findViewById(R.id.list);
+        users = new ArrayList<>();
+
+        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, users);
+        listView.setAdapter(adapter);
     }
-    private void setInitialData(){
 
-        states.add(new State ("Бразилия", "Бразилиа", R.drawable.brazilia));
-        states.add(new State ("Аргентина", "Буэнос-Айрес", R.drawable.argentina));
-        states.add(new State ("Колумбия", "Богота", R.drawable.columbia));
-        states.add(new State ("Уругвай", "Монтевидео", R.drawable.uruguai));
-        states.add(new State ("Чили", "Сантьяго", R.drawable.chile));
+    public void addUser(View view){
+        String name = nameText.getText().toString();
+        int age = Integer.parseInt(ageText.getText().toString());
+        User user = new User(name, age);
+        users.add(user);
+        adapter.notifyDataSetChanged();
+    }
+
+    public void save(View view){
+
+        boolean result = JSONHelper.exportToJSON(this, users);
+        if(result){
+            Toast.makeText(this, "Данные сохранены", Toast.LENGTH_LONG).show();
+        }
+        else{
+            Toast.makeText(this, "Не удалось сохранить данные", Toast.LENGTH_LONG).show();
+        }
+    }
+    public void open(View view){
+        users = JSONHelper.importFromJSON(this);
+        if(users!=null){
+            adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, users);
+            listView.setAdapter(adapter);
+            Toast.makeText(this, "Данные восстановлены", Toast.LENGTH_LONG).show();
+        }
+        else{
+            Toast.makeText(this, "Не удалось открыть данные", Toast.LENGTH_LONG).show();
+        }
     }
 }
